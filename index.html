@@ -470,10 +470,22 @@ h1 .k{margin-left:-.055em}
 .say.ask{display:flex;align-items:center}
 .say button{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:0 -5px 0 12px;padding:0 16px;border:0;border-radius:999px;background:var(--gold);color:#14161c;font-weight:750;font-size:15px;cursor:pointer}
 @keyframes pop{from{transform:scale(.6)}}
-.veil{position:fixed;z-index:69;left:0;right:0;top:0;bottom:0}
+.veil{position:fixed;z-index:69;left:0;right:0;top:0;bottom:0;touch-action:none}
+/* the blur around the light. Browsers that cannot blur get a much darker pane instead */
+.fog{position:absolute;z-index:69;pointer-events:none}
+.fog,.veil.all{background:rgba(8,10,22,.93);animation:fade .25s ease-out}
+@supports ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))){
+  .fog,.veil.all{background:rgba(8,10,22,.56);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .asking .veil.all{background:rgba(8,10,22,.42);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+}
+@keyframes fade{from{opacity:0}}
+.touring .win.on svg *,.touring .sky .cl{animation-play-state:paused}
+.touring .lamp .win.on svg *{animation-play-state:running}
 [hidden]{display:none!important}
-.spot{position:absolute;z-index:70;left:0;top:0;border-radius:16px;box-shadow:0 0 0 4px var(--gold),0 0 0 300vmax rgba(8,10,22,.74);pointer-events:none;transition:opacity .2s}
-.tourcard{position:fixed;z-index:80;left:50%;bottom:22px;width:min(600px,calc(100vw - 24px));transform:translateX(-50%);padding:20px 22px 18px 148px;border-radius:18px;background:#fff;color:#14161c;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.spot{position:absolute;z-index:70;left:0;top:0;overflow:hidden;pointer-events:none}
+.spot::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border-radius:16px;box-shadow:inset 0 0 0 4px var(--gold),0 0 0 20px rgba(8,10,22,.7)}
+.tourcard{position:fixed;z-index:80;left:50%;bottom:22px;width:min(600px,calc(100vw - 24px));transform:translateX(-50%);padding:20px 22px 18px 148px;border-radius:18px;background:#fff;color:#14161c;box-shadow:0 14px 40px rgba(0,0,0,.4);transition:bottom .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1)}
+.asking .tourcard{bottom:50%;transform:translate(-50%,50%)}
 .tourcard canvas{position:absolute;left:0;top:auto;bottom:0;pointer-events:none}
 .tourcard p{font-weight:700;font-size:18px;line-height:1.36;min-height:74px}
 .tourcard .in{animation:rise .28s ease-out}
@@ -484,11 +496,15 @@ h1 .k{margin-left:-.055em}
 .tourcard button{min-height:46px;padding:0 18px;margin-left:8px;border:0;border-radius:999px;background:#e9ecf2;color:#14161c;font-weight:750;font-size:15.5px;cursor:pointer}
 .tourcard .nx{margin-top:0;background:var(--gold)}
 .tourcard .sk{background:none;padding:0 10px;margin-left:0}
+.tourcard button,.tourcard .bt span{white-space:nowrap}
+@media(max-width:359px){.tourcard .bt span{display:none}.tourcard .sk{margin-right:auto}}
 @media(max-width:599px){
   .tourcard{bottom:10px;padding:16px 16px 14px}
   .tourcard p{font-size:16.5px;min-height:92px;padding-left:92px}
   .tourcard .bt span{margin-right:auto}
   .tourcard button{padding:0 14px;margin-left:6px}
+  .asking .tourcard .bt span{display:none}
+  .asking .tourcard .bk{margin-left:auto}
 }
 .toast{position:fixed;z-index:85;left:50%;bottom:28px;transform:translate(-50%,30px);max-width:calc(100vw - 32px);padding:14px 22px;border-radius:999px;background:#fff;color:#14161c;font-weight:700;box-shadow:0 0 0 3px #14161c,0 10px 30px rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .2s,transform .3s,visibility .2s}
 .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
@@ -554,7 +570,7 @@ h1 .k{margin-left:-.055em}
 }
 @media print{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .doors,.bar,.walk,.esc,.arrive,.guide,.say,.gtap,.pager,.foot .home,.sky,.cutlife,.drag,.win::after{display:none!important}
+  .doors,.bar,.walk,.esc,.arrive,.guide,.say,.gtap,.veil,.fog,.spot,.tourcard,.pager,.foot .home,.sky,.cutlife,.drag,.win::after{display:none!important}
   body,.floor,.desk,.lobby,.hall,.down,.foot{background:#fff!important;color:#000!important}
   .desk p,.foot p{color:#2b303c!important}
   .shop,.frame{break-inside:avoid}
@@ -1037,7 +1053,10 @@ const sharp = () => Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2);
 const scenes = [];
 let raf = 0, last = 0, clock = 0, cost = 0, late = 0, counted = 0, beat = 0;
 
-const runs = s => s.on && !s.broken;
+/* while the tour is on, everything outside its light stands still behind the blur */
+let lit = null;
+const runs = s => s.on && !s.broken && (!lit || s.free || lit.contains(s.el));
+const light = el => { lit = el; wake(); };
 const wake = () => { if (!raf && !calm.matches && !document.hidden && scenes.some(runs)) { last = 0; raf = requestAnimationFrame(tick); } };
 /* background life runs at 30 frames a second. The clock goes to 60 only while something quick is happening:
    the guide on the move, or a hand on the 3D model. Between frames the browser is left alone */
@@ -1187,7 +1206,6 @@ const POSE = {
   proud: {a0: -34, b0: 104, a1: -28, b1: 100, lean: -4, head: -5},
   crouch:{hip: 15, lean: 24, a0: -46, b0: 24, a1: -56, b1: 30, head: -8},
   tuck:  {hip: 17, lean: 32, f0: 15, g0: 12, f1: 7, g1: 15, a0: 52, b0: 74, a1: 44, b1: 80, head: -14},
-  ride:  {f0: 10, f1: -9, hip: 4, lean: 8, a0: 44, b0: 30, a1: -52, b1: 24, head: -4},
   cheer: {a0: 128, b0: 30, a1: -128, b1: -30, head: -8, lean: -2},
   land:  {hip: 19, lean: 18, a0: 58, b0: 34, a1: -58, b1: 30, f0: 11, f1: -10, head: 4}
 };
@@ -1201,7 +1219,7 @@ const walkPose = (ph, run) => {
 };
 
 /* c is already moved to his feet and scaled so 100 units is his height.
-   o: {pose, dir, blink, talk, tail:[[x,y]..] ribbon points, lap:{open,spin,hand}, board 0..1, point} */
+   o: {pose, dir, blink, talk, tail:[[x,y]..] ribbon points, lap:{open,spin,hand}, point} */
 const drawGuide = (c, o) => {
   const P = o.pose, ink = '#14161c', yel = '#ffc21a', pink = '#ff3d7f', halo = '#fff';
   c.save(); c.scale(o.dir, 1); c.lineCap = 'round'; c.lineJoin = 'round';
@@ -1238,22 +1256,11 @@ const drawGuide = (c, o) => {
     }
     c.restore();
   };
-  /* the hoverboard: his laptop folded flat, with two little jets */
-  const board = grow => {
-    if (!o.board) return;
-    c.save(); c.translate(1, 4); c.scale(o.board, 1);
-    if (!grow) for (const x of [-15, 15]) { const l = 9 + 6 * Math.random(); c.fillStyle = '#ff5a3c'; c.beginPath(); c.moveTo(x - 5, 4); c.lineTo(x + 5, 4); c.lineTo(x, 4 + l); c.fill(); c.fillStyle = '#ffe27a'; c.beginPath(); c.moveTo(x - 2.6, 4); c.lineTo(x + 2.6, 4); c.lineTo(x, 4 + l * .55); c.fill(); }
-    c.fillStyle = grow ? halo : ink; c.beginPath(); c.moveTo(-28 - grow, -2 - grow); c.lineTo(29 + grow, -2 - grow); c.quadraticCurveTo(33 + grow, 1, 27 + grow, 5 + grow); c.lineTo(-25 - grow, 5 + grow); c.quadraticCurveTo(-32 - grow, 2, -28 - grow, -2 - grow); c.fill();
-    if (!grow) { c.fillStyle = yel; c.fillRect(-26, -.4, 53, 3); }
-    c.restore();
-  };
   /* the white sticker edge goes down first, all in one piece */
-  board(3);
   tail(halo, 11.4); line(c, halo, 14, l1); line(c, halo, 14, l0); bendy(a1, halo, 13); shoe(l1, P.g1, halo, 3.4); shoe(l0, P.g0, halo, 3.4);
   line(c, halo, 27.5, [hx, hy - 1, cx, cy + 3]); blob(c, halo, qx, qy, R + 5.6, R + 5.6); laptop(3.2); bendy(a0, halo, 13);
   blob(c, halo, a0[4], a0[5], 8.4, 8.4); blob(c, halo, a1[4], a1[5], 8.4, 8.4);
   /* then the figure */
-  board(0);
   if (!lapBack) laptop(0);
   bendy(a1, ink, 5.8); blob(c, ink, a1[4], a1[5], 5.2, 5.2); blob(c, '#fff', a1[4], a1[5], 3, 3);
   line(c, ink, 7.4, l1); shoe(l1, P.g1, ink, .4);
@@ -1280,9 +1287,28 @@ const drawGuide = (c, o) => {
   c.restore();
 };
 
+/* his own little glass lift: it takes him from one walkway to the next. Same 100-unit scale, drawn behind him first and then in front.
+   door goes from 0 (open) to 1 (shut), way is -1 going up and 1 going down */
+const cabBox = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+const drawCab = (c, front, door, way, t) => {
+  if (!front) {
+    c.strokeStyle = '#14161c'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-9, -124); c.lineTo(-9, -172); c.moveTo(9, -124); c.lineTo(9, -172); c.stroke();
+    c.fillStyle = '#fff'; cabBox(c, -44, -128, 88, 139, 15); c.fill();
+    c.fillStyle = '#14161c'; cabBox(c, -40, -124, 80, 131, 12); c.fill();
+    c.fillStyle = '#bfe6fb'; cabBox(c, -34, -106, 68, 106, 5); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.moveTo(-20, -106); c.lineTo(-4, -106); c.lineTo(-30, 0); c.lineTo(-34, 0); c.lineTo(-34, -48); c.fill();
+    c.fillStyle = '#ffc21a'; c.fillRect(-34, -34, 68, 3.4);
+    return;
+  }
+  /* two glass doors that slide in from the sides, then the frame and the arrow above */
+  if (door > .01) for (const s of [-1, 1]) { const w = 34 * door, x = s < 0 ? -34 : 34 - w; c.fillStyle = 'rgba(214,240,255,.24)'; c.fillRect(x, -106, w, 106); c.fillStyle = '#ffc21a'; c.fillRect(s < 0 ? x + w - 2.6 : x, -106, 2.6, 106); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(x + w * .3, -98, w * .16, 72); }
+  c.fillStyle = '#ffc21a'; c.fillRect(-40, 0, 80, 7);
+  const y = -115 + (door > .95 ? Math.sin(t * 9) * 1.5 : 0); c.beginPath(); c.moveTo(-7, y - 3.6 * way); c.lineTo(7, y - 3.6 * way); c.lineTo(0, y + 4.6 * way); c.closePath(); c.fill();
+};
+
 /* ==================== sound: every noise is made here with code, so there is nothing extra to download ====================
    Sound is on by default. Browsers stay silent until the first tap, click or key press, so that is when it starts.
-   One-off sounds are played by name. "Beds" are sounds that last: escalator, skateboard, lift motor, spinning model */
+   One-off sounds are played by name. "Beds" are sounds that last: escalator, lift motors, spinning model */
 const sound = (() => {
   const Audio = window.AudioContext || window.webkitAudioContext, KEY = 'evmall-sound';
   let on = true, ac = null, out = null, hiss = null, opened = false, fresh = 0; const last = {}, beds = [];
@@ -1321,7 +1347,8 @@ const sound = (() => {
     step(p) { const f = vary(175, .1); note({f, to: 70, d: .07, g: .15, pan: p}); puff({f: vary(1900, .15), d: .035, g: .06, pan: p}); },
     run(p) { note({f: vary(200, .1), to: 75, d: .06, g: .16, pan: p}); puff({f: vary(2300, .15), d: .03, g: .07, pan: p}); },
     talk(p) { const f = vary(VOICE[Math.random() * 5 | 0], .02); note({f, to: f * vary(1.06, .1), d: .075, g: .05, type: 'triangle', a: .01, pan: p}); note({f: f * 2, d: .05, g: .012, type: 'square', a: .01, pan: p}); },
-    hop(p) { note({f: 260, to: 720, d: .2, g: .13, pan: p}); note({f: 390, to: 1080, d: .16, g: .04, type: 'triangle', pan: p}); },
+    shut(p) { puff({f: 700, to: 1500, d: .2, g: .07, a: .05, pan: p}); note({f: 190, to: 90, d: .09, g: .14, at: .17, pan: p}); },
+    here(p) { bell(1568, 0, .075, .6, p); puff({f: 1500, to: 700, d: .18, g: .05, a: .04, at: .05, pan: p}); },
     flip(p) { note({f: 330, to: 1250, d: .32, g: .09, type: 'triangle', a: .02, pan: p}); note({f: 1250, to: 420, d: .3, g: .08, type: 'triangle', at: .31, a: .01, pan: p}); },
     land(p) { note({f: 150, to: 52, d: .13, g: .26, pan: p}); puff({f: 800, to: 260, d: .09, g: .12, type: 'lowpass', pan: p}); note({f: 540, to: 300, d: .07, g: .05, at: .03, type: 'triangle', pan: p}); },
     key(p) { puff({f: vary(3300, .2), q: 2, d: .022, g: .06, pan: p}); note({f: vary(420, .2), d: .02, g: .02, type: 'triangle', pan: p}); },
@@ -1613,13 +1640,13 @@ const shopEls = $$('.shop');
 const guide = (() => {
   const cv = canvas('guide', body), tap = make('button', 'gtap', body), say = make('div', 'say', body);
   tap.type = 'button'; tap.tabIndex = -1; tap.setAttribute('aria-label', 'Mall guide');
-  const G = {x: -90, y: 0, v: 0, dir: 1, turn: 1, ph: 0, dt: 0, mode: 'stand', lap: {hand: 1}, board: 0, rot: 0, lift: 0, point: false, talk: 0, size: 100};
+  const G = {x: -90, y: 0, v: 0, dir: 1, turn: 1, ph: 0, dt: 0, mode: 'stand', lap: {hand: 1}, cab: 0, door: 0, way: 1, speed: 0, rot: 0, lift: 0, point: false, talk: 0, size: 100};
   const pose = Object.assign({}, POSE.stand), vel = {}, said = new Set();
-  let aim = POSE.stand, strip = null, live = [], W = 0, script = null, hold = 0, c, cw = 0, ch = 0, away = false, host = null, blink = 2, mouse = null, slide = 0, tapX = 0, tapY = 0;
+  let aim = POSE.stand, strip = null, live = [], W = 0, script = null, hold = 0, c, cw = 0, ch = 0, away = false, host = null, blink = 2, mouse = null, slide = 0, tapX = 0, tapY = 0, cabX = 0;
   for (const k in pose) vel[k] = 0;
   /* his sounds come from where he stands: left, middle or right */
   let foot = 0, chat = 0; const noise = (name, gap) => sound.play(name, host ? 0 : (G.x / Math.max(1, W) - .5) * 1.2, gap);
-  sound.bed(.3, g => [sound.air('bandpass', 380, .9, g), sound.air('bandpass', 1700, 1.4, g)], () => G.board * clamp(Math.abs(G.v) / 500 + .45, 0, 1));
+  sound.bed(.13, g => [sound.hum('triangle', 110, .8, g), sound.hum('sine', 220, .3, g), sound.air('lowpass', 600, .7, g)], () => clamp(G.speed / 700, 0, 1), (p, v, t) => { p[0][1].setTargetAtTime(100 + v * 60, t, .08); p[1][1].setTargetAtTime(200 + v * 120, t, .08); });
   const tails = [[-6, 7, -7, 8, -6, 8], [-3, 9, -5, 9, -4, 9]].map(rest => ({rest, at: rest.slice()}));
 
   /* ---------- where everything stands ---------- */
@@ -1668,19 +1695,18 @@ const guide = (() => {
     }
     G.v = 0; G.mode = 'stand'; strike('stand');
   }
-  function* flyTo(s, x) {
-    hush(); G.busy = true; G.mode = 'stand';
-    const vh = innerHeight, sy = window.pageYOffset, x1 = x, y1 = floorOf(s); let y0 = clamp(G.y, sy - 130, sy + vh + 170), x0 = G.x;
-    if (Math.abs(G.y - y0) > 4) x0 = inX(x0); G.x = x0; G.y = y0;
-    G.dir = x1 < x0 - 30 ? -1 : x1 > x0 + 30 ? 1 : G.dir;
-    strike('crouch'); yield .11; noise('hop'); G.lap = null; strike('ride'); strip = s; resize();
-    const far = Math.hypot(x1 - x0, y1 - y0), T = clamp(far / 1050, .5, 1), up = y1 < y0, qx = lerp(x0, x1, .4), qy = up ? y1 - 90 : y0 - 70; let t = 0, px = x0, py = y0;
-    while (t < 1) {
-      t = Math.min(1, t + G.dt / T); const e = t * t * (3 - 2 * t), a = (1 - e) * (1 - e), b = 2 * e * (1 - e), d = e * e;
-      G.x = a * x0 + b * qx + d * x1; G.y = a * y0 + b * qy + d * y1; const vx = (G.x - px) / Math.max(.001, G.dt), vy = (G.y - py) / Math.max(.001, G.dt); px = G.x; py = G.y;
-      G.v = vx; G.board = Math.min(1, G.board + G.dt * 9); G.rot += (clamp(vy * .018 + Math.abs(vx) * .012, -16, 20) * (t < .82 ? 1 : 0) - G.rot) * Math.min(1, G.dt * 10); yield 0;
-    }
-    G.v = 0; G.rot = 0; G.board = 0; G.lap = {hand: 1}; strike('land'); noise('land'); G.busy = false; yield .17; strike('stand'); yield .15;
+  /* from one walkway to the next he takes his own glass lift: doors shut, down (or up) it goes, ding, doors open */
+  function* rideTo(s) {
+    hush(); G.busy = true; G.mode = 'stand'; G.v = 0; G.rot = 0; G.lap = {hand: 1};
+    const vh = innerHeight, sy = window.pageYOffset, y0 = clamp(G.y, sy - 130, sy + vh + 170), y1 = floorOf(s); G.way = y1 < y0 ? -1 : 1;
+    G.x = cabX = inX(G.x); G.y = y0; strike(pick(['stand', 'watch', 'proud']));
+    if (G.cab < 1 || G.door < 1) noise('shut');
+    while (G.cab < 1 || G.door < 1) { G.cab = Math.min(1, G.cab + G.dt * 8); if (G.cab > .7) G.door = Math.min(1, G.door + G.dt * 6.5); yield 0; }
+    strip = s; resize(); const T = clamp(Math.abs(y1 - y0) / 850, .55, 1.15);
+    for (let t = 0; t < 1;) { t = Math.min(1, t + G.dt / T); const was = G.y; G.y = lerp(y0, y1, t * t * (3 - 2 * t)); G.speed = Math.abs(G.y - was) / Math.max(.001, G.dt); yield 0; }
+    G.speed = 0; noise('here'); strike('stand');
+    while (G.door > 0) { G.door = Math.max(0, G.door - G.dt * 7); yield 0; }
+    G.busy = false; yield .08;
   }
   function* openLaptop() { noise('lid'); G.lap = {hand: 0, open: 0}; strike('type'); while (G.lap.open < 1) { G.lap.open = Math.min(1, G.lap.open + G.dt * 3.2); yield 0; } }
   function* closeLaptop() { while (G.lap && G.lap.open > 0) { G.lap.open = Math.max(0, G.lap.open - G.dt * 4); yield 0; } noise('lid'); G.lap = {hand: 1}; strike('stand'); }
@@ -1710,9 +1736,9 @@ const guide = (() => {
   function* welcome() {
     G.x = -70; G.y = floorOf(strip); yield .9;
     const mat = $('.mat').getBoundingClientRect(); yield* walkTo(phone.matches ? 50 : mat.right + 76);
-    G.dir = 1; const t = speak('Hi, I\u2019m the mall guide.', () => { hush(); tour.start(); });
+    G.dir = 1; const t = speak('Hi, I\u2019m the mall guide. Keep scrolling and I\u2019ll come along.');
     for (let n = 0; n < 8; n++) { strike('wave', {b0: n % 2 ? 26 : 70}); yield .2; }
-    strike('stand'); yield t + 5; hush(); yield* idle();
+    strike('stand'); yield t; hush(); yield* idle();
   }
   function* trick() {
     hush(); G.busy = true; G.lap = null; strike('crouch'); yield .16; noise('flip'); strike('tuck'); const y = floorOf(strip);
@@ -1728,7 +1754,7 @@ const guide = (() => {
     yield* tourOfStrip(strip);
   }
   /* starting a new script always leaves him in a clean state */
-  const play = gen => { script = gen; hold = 0; G.busy = false; G.v = 0; G.mode = 'stand'; G.point = false; G.board = 0; G.rot = 0; G.lift = 0; G.lap = {hand: 1}; strike('stand'); if (strip && !host) G.y = floorOf(strip); wake(); };
+  const play = gen => { script = gen; hold = 0; G.busy = false; G.v = 0; G.mode = 'stand'; G.point = false; G.cab = G.door = G.speed = 0; G.rot = 0; G.lift = 0; G.lap = {hand: 1}; strike('stand'); if (strip && !host) G.y = floorOf(strip); wake(); };
 
   /* ---------- choosing a walkway: the one nearest to the lower part of the screen ---------- */
   const nearest = s => { let best = null, d = 1e9; for (const e of s.shops) { const r = e.getBoundingClientRect(), k = Math.abs(r.left + r.width / 2 - W / 2); if (k < d && r.right > 0 && r.left < W) { d = k; best = e; } } return best; };
@@ -1741,15 +1767,14 @@ const guide = (() => {
     if (!best || best === strip || here && dist(strip) < dist(best) + 110) return;
     if (calm.matches) { strip = best; G.x = inX(W * .12); G.y = floorOf(best); resize(); const el = best.shops[0]; strike(el ? 'point' : 'wave'); Object.assign(pose, aim); G.point = !!el; hush(); if (el) speak(el.dataset.say); scene.draw(.016, 0); return; }
     if (!strip) { strip = best; G.y = floorOf(best); resize(); play(best.floor === 'lobby' && window.pageYOffset < 300 ? welcome() : arrive()); return; }
-    const goal = best, first = goal.shops.find(e => !said.has(e)), r = first && first.getBoundingClientRect(), x = phone.matches ? 50 : r ? inX(r.left + Math.min(74, r.width * .2)) : inX(G.x);
-    hush(); G.point = false; G.lift = 0; script = (function* () { yield* flyTo(goal, x); yield* tourOfStrip(goal); })(); hold = 0;
+    const goal = best; hush(); G.point = false; G.lift = 0; script = (function* () { yield* rideTo(goal); yield* tourOfStrip(goal); })(); hold = 0;
   };
   let queued = false;
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; choose(); }); } }, {passive: true});
 
   /* ---------- drawing ---------- */
   const spring = (k, to, dt) => { const leg = k === 'f0' || k === 'f1' || k === 'g0' || k === 'g1', K = leg ? 900 : k[0] === 'e' ? 320 : 200, D = leg ? 58 : k[0] === 'e' ? 34 : 17; vel[k] += ((to - pose[k]) * K - vel[k] * D) * dt; pose[k] += vel[k] * dt; };
-  const scene = {on: false, fit: resize, busy: () => G.mode !== 'stand' || G.busy || slide !== 0, draw(dt, t) {
+  const scene = {on: false, free: true, fit: resize, busy: () => G.mode !== 'stand' || G.busy || G.cab > 0 || slide !== 0, draw(dt, t) {
     if (!c) resize();
     G.dt = dt;
     if (script && dt) { hold -= dt; let guard = 0; while (hold <= 0 && guard++ < 4) { const r = script.next(); if (r.done) { script = idle(); continue; } hold = r.value; if (!r.value) break; } }
@@ -1763,15 +1788,18 @@ const guide = (() => {
     if (dt) for (let i = 0; i < n; i++) for (const k in pose) spring(k, k === 'ex' ? ex : k === 'ey' ? ey : k === 'hip' ? goal.hip + breathe : k === 'rot' ? 0 : goal[k], dt / n);
     G.turn += (G.dir - G.turn) * Math.min(1, dt * 16 || 1); if (Math.abs(G.turn) < .08) G.turn = .08 * G.dir;
     blink -= dt; if (blink < -.12) blink = rand(1.8, 4.6); G.talk = Math.max(0, G.talk - dt);
-    const o = {pose: Object.assign({}, pose, {rot: G.rot}), dir: G.turn, blink: blink < 0, talk: G.talk > 0 ? Math.abs(Math.sin(t * 12)) * .9 : 0, lap: G.lap, board: G.board, point: G.point};
+    const o = {pose: Object.assign({}, pose, {rot: G.rot}), dir: G.turn, blink: blink < 0, talk: G.talk > 0 ? Math.abs(Math.sin(t * 12)) * .9 : 0, lap: G.lap, point: G.point};
     /* headband ribbons trail behind the knot and swing with his speed */
     const lean = pose.lean * RAD, tilt = lean * .6 + pose.head * RAD, qx = Math.sin(lean) * 25 + Math.sin(tilt) * 18.5, qy = -41 + pose.hip - Math.cos(lean) * 25 - Math.cos(tilt) * 18.5;
     const kx = qx - Math.cos(tilt) * 13.8 + Math.sin(tilt) * 4, ky = qy - Math.sin(tilt) * 13.8 - Math.cos(tilt) * 4, wind = clamp(G.v * G.dir * .03, -4, 12);
     o.tail = tails.map((r, j) => { const out = [kx, ky]; for (let i = 0; i < 3; i++) { const a = r.rest, tx = a[i * 2] - wind * (.6 + i * .3) + Math.sin(t * 3.1 + i + j) * (.5 + i * .5), ty = a[i * 2 + 1] - wind * (.5 + i * .25), s = Math.min(1, dt * (15 - i * 3.5) || 1); r.at[i * 2] += (tx - r.at[i * 2]) * s; r.at[i * 2 + 1] += (ty - r.at[i * 2 + 1]) * s; out.push(out[i * 2] + r.at[i * 2], out[i * 2 + 1] + r.at[i * 2 + 1]); } return out; });
     c.clearRect(0, 0, cw, ch); c.save(); c.translate(cw / 2, ch - G.size * .24);
-    c.globalAlpha = .2 * (1 - clamp(G.lift / 90, 0, .7)) * (1 - G.board); blob(c, '#0b0d16', 0, 2, G.size * .24, G.size * .05); c.globalAlpha = 1;
-    if (G.board > .5) { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const s = -Math.sign(G.v || G.dir), y = -G.size * (.12 + i * .24), l = rand(10, 30); c.lineWidth = 3; c.beginPath(); c.moveTo(s * G.size * .55, y); c.lineTo(s * (G.size * .55 + l), y); c.stroke(); } }
-    c.translate(0, -G.lift); c.scale(G.size / 100, G.size / 100); drawGuide(c, o); c.restore(); place();
+    c.globalAlpha = .2 * (1 - clamp(G.lift / 90, 0, .7)) * (1 - G.cab); blob(c, '#0b0d16', 0, 2, G.size * .24, G.size * .05); c.globalAlpha = 1;
+    c.translate(0, -G.lift); c.scale(G.size / 100, G.size / 100);
+    /* the empty lift stays where he left it and shrinks away */
+    if (G.cab > 0 && !G.busy && dt) G.cab = Math.max(0, G.cab - dt * 3.6);
+    const lifted = front => { if (G.cab <= 0) return; const k = G.cab * (2 - G.cab); c.save(); c.translate((cabX - G.x) * 100 / G.size, 0); c.scale(k, k); drawCab(c, front, G.door, G.way, t); c.restore(); };
+    lifted(false); drawGuide(c, o); lifted(true); c.restore(); place();
   }};
   scenes.push(scene);
 
@@ -2000,7 +2028,7 @@ const lift = (() => {
   return {ride, slideTo, yOf, indexOf, bar, settle, IDS, busy: () => riding};
 })();
 
-/* ==================== the guided tour: ten stops, and only when somebody asks for it ==================== */
+/* ==================== the guided tour: a question when the page opens, then ten stops ==================== */
 const tour = (() => {
   const STOPS = [
     ['#signName', 'Hi, I\u2019m the mall guide. And this is the boss: Elango Vellasamy.', 'wave'],
@@ -2014,27 +2042,34 @@ const tour = (() => {
     ['#deskCounter', 'And this is the information desk. Want him on your team? Reach him or grab his resume right here.', 'cheer'],
     [null, 'That\u2019s the tour! Scroll to walk the mall with me. I\u2019ll be down on the floor, right by your feet.', 'wave']
   ];
-  let on = false, i = 0, card, veil, spot, words, skip, count, back, next, opener;
+  let on = false, asking = false, i = 0, lamp = null, card, veil, spot, fog, words, skip, count, back, next, opener;
   const build = () => {
-    veil = make('div', 'veil', body); spot = make('div', 'spot', body); card = make('div', 'tourcard', body);
+    veil = make('div', 'veil', body); fog = ['', '', '', ''].map(() => make('div', 'fog', body)); spot = make('div', 'spot', body); card = make('div', 'tourcard', body);
     card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-label', 'Guided tour');
     words = make('p', '', card); words.setAttribute('aria-live', 'polite');
     const row = make('div', 'bt', card), button = (cls, text, act) => { const b = make('button', cls, row); b.type = 'button'; b.textContent = text; b.addEventListener('click', act); return b; };
     skip = button('sk', 'Skip tour', () => stop(false)); count = make('span', '', row);
-    back = button('bk', 'Back', () => show(i - 1)); next = button('nx', 'Next', () => i === STOPS.length - 1 ? stop(true) : show(i + 1));
+    back = button('bk', 'Back', () => asking ? stop(false) : show(i - 1)); next = button('nx', 'Next', () => asking ? begin() : i === STOPS.length - 1 ? stop(true) : show(i + 1));
+    /* while the question is up, the page behind it waits */
+    for (const w of ['wheel', 'touchmove']) veil.addEventListener(w, e => e.preventDefault(), {passive: false});
   };
   /* the light goes on the stop, and the stop goes in the space above the card */
   const aim = el => {
-    if (!el) { spot.style.cssText = 'width:0;height:0;transform:translate(-20px,' + window.pageYOffset + 'px);box-shadow:0 0 0 300vmax rgba(8,10,22,.74)'; return; }
+    if (lamp) lamp.classList.remove('lamp'); lamp = el; if (el) el.classList.add('lamp'); light(el || card);
+    veil.classList.toggle('all', !el); spot.hidden = !el; for (const f of fog) f.hidden = !el;
+    if (!el) return;
     const r = el.getBoundingClientRect(), pad = el.id === 'directory' ? 0 : 8, x = Math.max(4, r.left - pad), w = Math.min(body.clientWidth - 4, r.right + pad) - x;
     spot.style.cssText = 'width:' + Math.round(w) + 'px;height:' + Math.round(r.height + pad * 2) + 'px;transform:translate(' + Math.round(x) + 'px,' + Math.round(r.top + window.pageYOffset - pad) + 'px)';
+    /* four blurred panes close in around the light: above, below, left and right */
+    const X = Math.round(x), Y = Math.max(0, Math.round(r.top + window.pageYOffset - pad)), R = X + Math.round(w), B = Math.round(r.top + window.pageYOffset - pad) + Math.round(r.height + pad * 2), end = body.scrollHeight;
+    [[0, 0, 0, Y], [0, B, 0, end - B], [0, Y, X, B - Y], [R, Y, 0, B - Y]].forEach(([a, b, wide, tall], k) => { fog[k].style.cssText = 'left:' + a + 'px;top:' + b + 'px;height:' + Math.max(0, tall) + 'px;' + (k === 2 ? 'width:' + wide + 'px' : 'right:0'); });
   };
   const yFor = el => {
     const r = el.getBoundingClientRect(), top = r.top + window.pageYOffset, bar = lift.bar(), room = innerHeight - bar - card.offsetHeight - 40, lead = el.id === 'deskCounter' ? 120 : 26;
     return Math.round(clamp(top - bar - Math.max(lead, (room - r.height) / 2), 0, root.scrollHeight - innerHeight));
   };
   const show = k => {
-    if (k < 0 || lift.busy()) return; i = k;
+    if (k < 0 || asking || lift.busy()) return; i = k;
     const [to, text, act] = STOPS[i], el = to && $(to), last = i === STOPS.length - 1;
     words.textContent = text; words.classList.remove('in'); void words.offsetWidth; words.classList.add('in');
     count.textContent = i + 1 + ' of ' + STOPS.length; back.disabled = !i; next.textContent = last ? 'Start walking' : 'Next';
@@ -2043,14 +2078,20 @@ const tour = (() => {
     const y = yFor(el);
     if (!calm.matches && Math.abs(y - window.pageYOffset) > innerHeight * 1.5) lift.ride(lift.indexOf(el), () => { aim(el); return yFor(el); }, () => {}); else { aim(el); lift.slideTo(y); }
   };
-  const start = () => {
-    if (on || lift.busy()) return; on = true; if (!card) build();
-    opener = document.activeElement; root.classList.add('touring'); veil.hidden = spot.hidden = card.hidden = false;
-    guide.join(card); show(0); next.focus({preventScroll: true});
+  const open = () => { on = true; if (!card) build(); opener = document.activeElement; root.classList.add('touring'); veil.hidden = card.hidden = false; guide.join(card); };
+  const start = () => { if (on || lift.busy()) return; open(); show(0); next.focus({preventScroll: true}); };
+  /* the question everybody gets on the way in. The tour is the suggested answer: Enter starts it, Escape skips it */
+  const ask = () => {
+    if (on) return; open(); asking = true; root.classList.add('asking'); aim(null); card.setAttribute('aria-label', 'Welcome');
+    words.textContent = 'Welcome to Elango\u2019s Mall! Shall I show you around, or would you like to scroll on your own?';
+    count.textContent = STOPS.length + ' quick stops'; skip.hidden = true; back.disabled = false; back.textContent = 'Just scroll'; next.textContent = 'Take the tour'; guide.act('wave'); next.focus({preventScroll: true});
   };
+  const begin = () => { settled(); show(0); };
+  const settled = () => { asking = false; root.classList.remove('asking'); card.setAttribute('aria-label', 'Guided tour'); back.textContent = 'Back'; };
   const stop = home => {
-    if (!on || lift.busy()) return; on = false; root.classList.remove('touring'); veil.hidden = spot.hidden = card.hidden = true; guide.leave();
+    if (!on || lift.busy()) return; const asked = asking; if (asked) settled(); on = false; root.classList.remove('touring'); aim(null); light(null); veil.hidden = card.hidden = true; guide.leave();
     try { localStorage.setItem('evmall-tour', '1'); } catch (e) { /* private windows may refuse */ }
+    if (asked) { body.tabIndex = -1; body.focus({preventScroll: true}); body.removeAttribute('tabindex'); return; }  /* the keyboard starts at the top of the page */
     const b = opener && opener !== body && body.contains(opener) && opener.offsetWidth ? opener : $('#tourBtn'); b.focus({preventScroll: true});
     if (home && window.pageYOffset > innerHeight) { if (calm.matches) window.scrollTo(0, 0); else lift.ride(0, () => 0, () => guide.meet('lobby', 'Ding! Back at the lobby. Scroll down and I\u2019ll ride down with you.')); }
   };
@@ -2061,9 +2102,9 @@ const tour = (() => {
     else if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
     else if (e.key === 'Tab') { const list = $$('button', card).filter(b => !b.disabled && !b.hidden), at = list.indexOf(document.activeElement), to = e.shiftKey ? at - 1 : at + 1; if (at < 0 || to < 0 || to >= list.length) { e.preventDefault(); list[e.shiftKey ? list.length - 1 : 0].focus(); } }
   });
-  resized.push(() => { if (on && STOPS[i][0]) aim($(STOPS[i][0])); });
+  resized.push(() => { if (on && !asking && STOPS[i][0]) aim($(STOPS[i][0])); });
   $('#tourBtn').addEventListener('click', start);
-  return {start, isOn: () => on};
+  return {start, ask, isOn: () => on};
 })();
 
 /* ==================== resume: inside Claude the PDF is saved straight to the device; anywhere else the plain link does it ==================== */
@@ -2125,6 +2166,7 @@ const tour = (() => {
 
 /* ==================== opening time ==================== */
 guide.layout();
+tour.ask();
 wake();
 })();
 </script>
