@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Elango Vellasamy Portfolio</title>
-<meta name="claude:search" content="Portfolio of Elango Vellasamy, an AI engineer who builds computer vision, speech and LLM systems, mobile apps and Python automation. It is drawn as a shopping mall: floors for AI and side projects such as AURA, BotaniX and Velora, automation work at Teleperformance, career and education, and skills, then an information desk with contact links and a resume PDF. Available full-time from March 2027.">
+<meta name="claude:search" content="Portfolio of Elango Vellasamy, an AI engineer who builds computer vision, speech and LLM systems, mobile apps and Python automation. It is drawn as a shopping mall: floors for AI and side projects such as AURA, BotaniX and Velora, automation work at Teleperformance, career and education, and skills, then an information desk with contact links and a resume request form. Available full-time from March 2027.">
 <meta name="description" content="Elango Vellasamy, AI engineer for computer vision, deep learning and intelligent automation. Open to full-time roles from March 2027.">
 <meta name="theme-color" content="#14161c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314161c'/%3E%3Cpath d='M6 9h9v3.400H9.800v2h4.600v3.200H9.800v2H15V23H6zM15.500 9h4l2.500 8.700L24.500 9h4L24 23h-4z' fill='%23ffc21a'/%3E%3C/svg%3E">
@@ -476,7 +476,7 @@ h1 .k{margin-left:-.055em}
 .fog,.veil.all{background:rgba(8,10,22,.93);animation:fade .25s ease-out}
 @supports ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))){
   .fog,.veil.all{background:rgba(8,10,22,.56);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-  .asking .veil.all{background:rgba(8,10,22,.42);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+  .asking .veil.all,.veil.soft{background:rgba(8,10,22,.42);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 }
 @keyframes fade{from{opacity:0}}
 .touring .win.on svg *,.touring .sky .cl{animation-play-state:paused}
@@ -506,9 +506,26 @@ h1 .k{margin-left:-.055em}
   .asking .tourcard .bt span{display:none}
   .asking .tourcard .bk{margin-left:auto}
 }
-.toast{position:fixed;z-index:85;left:50%;bottom:28px;transform:translate(-50%,30px);max-width:calc(100vw - 32px);padding:14px 22px;border-radius:999px;background:#fff;color:#14161c;font-weight:700;box-shadow:0 0 0 3px #14161c,0 10px 30px rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .2s,transform .3s,visibility .2s}
-.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
-@media(max-width:719px){.toast{bottom:88px;border-radius:16px}}
+/* the resume request form */
+.askcard{position:fixed;z-index:80;left:50%;top:50%;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;transform:translate(-50%,-50%);padding:24px 24px 20px;border-radius:18px;background:#fff;color:#14161c;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:fade .2s ease-out}
+.askcard h2{font:900 24px/1.2 var(--sign);margin:0 0 8px;outline:0}
+.askcard p{color:#464c5a}
+.flow{list-style:none;margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:#eef1ff;counter-reset:f}
+.flow li{position:relative;padding:5px 0 5px 36px;min-height:34px;font-weight:650;font-size:15px;line-height:1.5;counter-increment:f}
+.flow li::before{content:counter(f);position:absolute;left:0;top:5px;width:25px;height:25px;border-radius:50%;background:#2b45f5;color:#fff;font:900 13px/25px var(--sign);text-align:center}
+.flow li:not(:last-child)::after{content:"";position:absolute;left:11.500px;top:31px;bottom:-5px;width:2px;background:#b7c2ff}
+.flow .ok::before{content:"";background:#17824f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 25' fill='none' stroke='%23fff' stroke-width='3.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.500 13l3.500 3.500 6.500-7.500'/%3E%3C/svg%3E")}
+.flow .go::before{background:var(--gold);color:#14161c;animation:nudge .8s ease-in-out infinite alternate}
+@keyframes nudge{to{transform:scale(1.18)}}
+.askcard label{display:block;margin-top:14px;font-weight:700;font-size:15px}
+.askcard label span{display:block;margin-bottom:5px}
+.askcard input:not(.vh){display:block;width:100%;height:48px;padding:0 14px;border:2px solid #8b93a5;border-radius:10px;background:#fff;color:#14161c;font:inherit;font-weight:500;font-size:16px}
+.askcard input[aria-invalid]{border-color:#c21f3a}
+.askcard .msg{min-height:24px;margin-top:12px;font-size:15px;font-weight:650;color:#14161c;overflow-wrap:anywhere}
+.askcard .bt{display:flex;justify-content:flex-end;margin-top:10px}
+.askcard button{min-height:48px;padding:0 18px;white-space:nowrap;margin-left:8px;border:0;border-radius:999px;background:#e9ecf2;color:#14161c;font:inherit;font-weight:750;font-size:16px;cursor:pointer}
+.askcard .nx{margin-top:0;padding-top:0;border:0;background:var(--gold)}
+.askcard button:disabled{opacity:.5;cursor:default}
 
 /* ---------- window scenes: each one moves only while it is on screen ---------- */
 .win svg *{animation-play-state:paused;transform-box:fill-box}
@@ -570,7 +587,7 @@ h1 .k{margin-left:-.055em}
 }
 @media print{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .doors,.bar,.walk,.esc,.arrive,.guide,.say,.gtap,.veil,.fog,.spot,.tourcard,.pager,.foot .home,.sky,.cutlife,.drag,.win::after{display:none!important}
+  .doors,.bar,.walk,.esc,.arrive,.guide,.say,.gtap,.veil,.fog,.spot,.tourcard,.askcard,.pager,.foot .home,.sky,.cutlife,.drag,.win::after{display:none!important}
   body,.floor,.desk,.lobby,.hall,.down,.foot{background:#fff!important;color:#000!important}
   .desk p,.foot p{color:#2b303c!important}
   .shop,.frame{break-inside:avoid}
@@ -599,7 +616,7 @@ h1 .k{margin-left:-.055em}
       <a href="#f4" data-f="f4"><b>4</b><span>Skills</span></a>
       <a href="#desk" data-f="desk"><b>i</b><span>Contact</span></a>
     </nav>
-    <a class="res" href="Elango_Vellasamy_Resume.pdf" data-cv target="_blank" rel="noopener">Resume</a>
+    <a class="res" href="mailto:vellasamyelango@gmail.com?subject=Resume%20request" data-cv>Resume</a>
     <button class="tourbtn" id="tourBtn" type="button">Take the tour</button>
   </div>
 </header>
@@ -627,7 +644,7 @@ h1 .k{margin-left:-.055em}
       <p class="about">I design, build and ship AI. I train computer vision and speech models from scratch and put them into mobile and web apps. At Teleperformance I own automation projects end to end: bots, live dashboards, an HR chatbot and the control centre that runs them. I graduate from UTeM in March 2027 with a degree in Computer Science (Artificial Intelligence).</p>
       <div class="acts">
         <a class="btn go" href="#f1">Start walking</a>
-        <a class="btn cv" href="Elango_Vellasamy_Resume.pdf" data-cv target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12"/></svg>Download resume</a>
+        <a class="btn cv" href="mailto:vellasamyelango@gmail.com?subject=Resume%20request" data-cv><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v11H3zM3.500 5.500 10 11l6.500-5.500"/></svg>Request resume</a>
         <a class="btn" href="https://github.com/Elxngo">GitHub</a>
         <a class="btn" href="https://linkedin.com/in/elango-vellasamy-898037237">LinkedIn</a>
       </div>
@@ -1018,7 +1035,7 @@ h1 .k{margin-left:-.055em}
       <a class="row" href="mailto:vellasamyelango@gmail.com"><small>Email</small><span>vellasamyelango@<wbr>gmail.com</span></a>
       <a class="row" href="https://linkedin.com/in/elango-vellasamy-898037237"><small>LinkedIn</small><span>linkedin.com/in/<wbr><i>elango-vellasamy</i></span></a>
       <a class="row" href="https://github.com/Elxngo"><small>GitHub</small><span>github.com/Elxngo</span></a>
-      <a class="row pdf" href="Elango_Vellasamy_Resume.pdf" data-cv target="_blank" rel="noopener"><small>Resume</small><span>Download my resume <i>(PDF, 2 pages)</i></span></a>
+      <a class="row pdf" href="mailto:vellasamyelango@gmail.com?subject=Resume%20request" data-cv><small>Resume</small><span>Request my resume <i>(PDF, 2 pages)</i></span></a>
     </div>
   </div>
   <i class="walk" data-walk="desk"></i>
@@ -2041,7 +2058,7 @@ const tour = (() => {
     ['#shopPy', 'He builds the bots too. He rebuilt this one to run about three times faster.', 'proud'],
     ['#galTp', 'Floor 3 is the Career Gallery: his roles, degrees, certificates and Dean\u2019s List awards.', 'point'],
     ['#stallAi', 'Floor 4 is the Skills Market. Deep learning, LLMs, Python and automation are all on the shelves.', 'point'],
-    ['#deskCounter', 'And this is the information desk. Want him on your team? Reach him or grab his resume right here.', 'cheer'],
+    ['#deskCounter', 'And this is the information desk. Want him on your team? Reach him or request his resume right here.', 'cheer'],
     [null, 'That\u2019s the tour! Scroll to walk the mall with me. I\u2019ll be down on the floor, right by your feet.', 'wave']
   ];
   let on = false, asking = false, i = 0, lamp = null, card, veil, spot, fog, words, skip, count, back, next, opener;
@@ -2109,30 +2126,58 @@ const tour = (() => {
   return {start, ask, isOn: () => on};
 })();
 
-/* ==================== resume: inside Claude the PDF is saved straight to the device; anywhere else the plain link does it ==================== */
+/* ==================== resume: visitors ask for it here, Elango says yes by email, and it is sent to them ==================== */
 (() => {
-  const FILE = 'Elango_Vellasamy_Resume.pdf', links = $$('[data-cv]'), toast = make('div', 'toast', body);
-  toast.setAttribute('role', 'status'); let timer = 0, saver = null, pdf = null, asked = null;
-  const note = text => { toast.textContent = text; toast.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => toast.classList.remove('on'), 3200); };
-  const load = () => asked || (asked = fetch(FILE).then(r => r.ok ? r.blob() : null).then(b => { if (b && b.size) pdf = b; else asked = null; return pdf; }, () => { asked = null; return null; }));
-  const connect = () => {
-    const c = window.claude; if (!c || typeof c.use !== 'function') return false;
-    Promise.resolve(c.use('downloads')).then(d => { if (!d) return; saver = d; (window.requestIdleCallback || (f => setTimeout(f, 1500)))(load); }).catch(() => {});
-    return true;
+  const DESK = 'https://script.google.com/macros/s/AKfycbync-j5F75NUA_qb1ftefVUB9eA7cFpymXXBw1ECFBgUYZxwKlhV1teAQleoqCjwkXK/exec', MAIL = 'vellasamyelango@gmail.com';
+  let veil, card, form, title, text, say, send, close, steps, opener, waiting = false, open = false;
+  const field = (name, label, type, auto, must) => {
+    const l = make('label', '', form), s = make('span', '', l), i = make('input', '', l); s.textContent = label;
+    i.name = name; i.type = type; i.autocomplete = auto; i.maxLength = type === 'email' ? 120 : 80; if (must) { i.required = true; i.setAttribute('aria-required', 'true'); } return i;
   };
-  if (!connect()) addEventListener('load', connect, {once: true});
-  const save = b => saver.save({filename: FILE, data: b}).then(() => { note('Resume saved'); sound.play('saved'); });
-  const failed = err => {
-    const code = err && err.code; if (code === 'declined') return;
-    if (code === 'rate_limited') { note('One moment, then try again'); return; }
-    saver = null; note('Saving isn\u2019t available here. Tap again to open the PDF.');
+  const build = () => {
+    veil = make('div', 'veil all soft', body); card = make('div', 'askcard', body);
+    card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'askt');
+    title = make('h2', '', card); title.id = 'askt'; title.tabIndex = -1; text = make('p', '', card);
+    /* what happens behind the button, shown as it happens */
+    steps = make('ol', 'flow', card); for (const words of ['You send a request', 'My bot emails me and I approve it', 'The bot sends you the resume']) make('span', '', make('li', '', steps)).textContent = words;
+    form = make('form', '', card); form.noValidate = true;
+    field('name', 'Your name', 'text', 'name', true); field('email', 'Email', 'email', 'email', true); field('company', 'Company (optional)', 'text', 'organization', false);
+    const trap = make('input', 'vh', form); trap.name = 'website'; trap.tabIndex = -1; trap.autocomplete = 'off'; trap.setAttribute('aria-hidden', 'true');
+    say = make('p', 'msg', card); say.setAttribute('role', 'status');
+    const row = make('div', 'bt', card); close = make('button', '', row); send = make('button', 'nx', row); close.type = send.type = 'button';
+    close.addEventListener('click', hide); send.addEventListener('click', submit); form.addEventListener('submit', e => { e.preventDefault(); submit(); }); veil.addEventListener('click', hide);
+    form.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    for (const w of ['wheel', 'touchmove']) veil.addEventListener(w, e => e.preventDefault(), {passive: false});
   };
-  let top = false; try { top = window.top === window.self; } catch (e) { /* inside somebody else's frame */ }
-  for (const a of links) {
-    if (top) a.setAttribute('download', FILE);
-    a.addEventListener('pointerenter', () => { if (saver) load(); });
-    a.addEventListener('click', e => { if (!saver) { sound.play('saved'); return; } e.preventDefault(); (pdf ? save(pdf) : load().then(b => { if (!b) throw new Error('no file'); return save(b); })).catch(failed); });
-  }
+  const show = e => {
+    if (e) e.preventDefault(); if (open || lift.busy()) return; if (!card) build(); open = true; opener = document.activeElement;
+    title.textContent = 'Request my resume'; text.textContent = 'This runs on an automation I built with Google Apps Script. Try it:'; stage3(0); say.textContent = ''; close.textContent = 'Cancel'; send.textContent = 'Send request';
+    form.hidden = send.hidden = veil.hidden = card.hidden = false; light(card); form.elements.name.focus({preventScroll: true});
+  };
+  const stage3 = n => [].forEach.call(steps.children, (li, i) => { li.className = i < n ? 'ok' : i === n && n ? 'go' : ''; });
+  const hide = () => { if (!open || waiting) return; open = false; veil.hidden = card.hidden = true; light(null); if (opener && opener !== body && opener.offsetWidth) opener.focus({preventScroll: true}); };
+  const wrong = (name, words) => { say.textContent = words; const i = form.elements[name]; i.setAttribute('aria-invalid', 'true'); i.focus(); };
+  const submit = () => {
+    if (waiting) return; const v = n => form.elements[n].value.trim(); for (const n of ['name', 'email']) form.elements[n].removeAttribute('aria-invalid');
+    if (v('name').length < 2) return wrong('name', 'Please enter your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email'))) return wrong('email', 'Please enter an email address, like name@company.com.');
+    waiting = true; send.disabled = close.disabled = true; say.textContent = 'Sending your request...';
+    const data = new URLSearchParams(); for (const n of ['name', 'email', 'company', 'website']) data.set(n, v(n));
+    const stop = window.AbortController ? new AbortController() : null, timer = setTimeout(() => stop && stop.abort(), 25000);
+    fetch(DESK, {method: 'POST', body: data, signal: stop ? stop.signal : undefined}).then(r => r.json()).catch(() => ({ok: false, code: 'offline'})).then(r => {
+      clearTimeout(timer); waiting = false; send.disabled = close.disabled = false;
+      if (r.ok) { const to = v('email'); form.hidden = send.hidden = true; title.textContent = 'Request sent'; text.textContent = 'My bot is emailing me now. Once I approve it, the resume goes to ' + to + ' automatically.'; stage3(1); say.textContent = ''; close.textContent = 'Close'; title.focus(); form.reset(); sound.play('saved'); }
+      else if (r.code === 'name') wrong('name', 'Please enter your name.');
+      else if (r.code === 'email') wrong('email', 'That email address doesn\u2019t look right. Please check it.');
+      else { say.textContent = 'The request didn\u2019t go through. Try again, or email me at '; const a = make('a', '', say); a.href = 'mailto:' + MAIL + '?subject=Resume%20request'; a.textContent = MAIL; send.focus(); }
+    });
+  };
+  addEventListener('keydown', e => {
+    if (!open) return;
+    if (e.key === 'Escape') { e.preventDefault(); hide(); }
+    else if (e.key === 'Tab') { const list = $$('input,button,a', card).filter(x => x.offsetWidth && !x.disabled && x.tabIndex >= 0), at = list.indexOf(document.activeElement), to = at + (e.shiftKey ? -1 : 1); if (to < 0 || to >= list.length) { e.preventDefault(); list[e.shiftKey ? list.length - 1 : 0].focus(); } }
+  });
+  for (const a of $$('[data-cv]')) a.addEventListener('click', show);
 })();
 
 /* ==================== shop windows, shutters, the score, and the page buttons on phones ==================== */
