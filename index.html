@@ -1837,7 +1837,9 @@ const guide = (() => {
     /* the tour borrows him for its card */
     join(card) { host = card; hush(); play((function* () { for (;;) yield 1; })()); card.appendChild(cv); tap.style.display = 'none'; G.dir = 1; resize(); place(); scene.on = true; if (calm.matches) scene.draw(.016, 0); wake(); },
     act(name, extra) { strike(name, extra); G.point = name === 'point'; G.talk = 1.8; if (name === 'cheer') noise('yay'); if (calm.matches) { Object.assign(pose, aim); scene.draw(0, 0); } },
-    leave() { host = null; cv.style.left = cv.style.bottom = ''; body.appendChild(cv); tap.style.display = ''; strip = null; script = null; layout(); }
+    leave() { host = null; cv.style.left = cv.style.bottom = ''; body.appendChild(cv); tap.style.display = ''; strip = null; script = null;
+      /* out of sight until he has a walkway to stand on */
+      G.x = -90; G.y = 0; G.cab = G.door = 0; cv.style.transform = 'translate(-999px,0)'; layout(); }
   };
 })();
 
